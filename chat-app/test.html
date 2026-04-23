@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chat Test</title>
+</head>
+<body>
+
+<h2>Chat Test</h2>
+
+<input id="msg" placeholder="Enter message" />
+<input id="receiver" placeholder="Receiver userId" />
+<button onclick="send()">Send</button>
+
+<ul id="chat"></ul>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+  const socket = io("http://localhost:5000");
+
+  const userId = prompt("Enter your userId:");
+  socket.emit("join", userId);
+
+  function send() {
+    const msg = document.getElementById("msg").value;
+    const receiver = document.getElementById("receiver").value;
+
+    socket.emit("sendMessage", {
+      sender: userId,
+      receiver: receiver,
+      content: msg
+    });
+  }
+
+  socket.on("receiveMessage", (msg) => {
+    const li = document.createElement("li");
+    li.innerText = msg.content;
+    document.getElementById("chat").appendChild(li);
+  });
+</script>
+
+</body>
+</html>
